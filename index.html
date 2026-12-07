@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru" data-theme="ios-day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Просмотр прототипа</title>
+  <style>#status{box-sizing:border-box;min-height:90vh;display:grid;place-content:center;padding:24px;text-align:center;font:16px/1.5 system-ui;color:#424242}</style>
+</head>
+<body data-tui-check>
+  <div id="status" role="status">Для просмотра откройте полную ссылку, которой с вами поделились.</div>
+  <div id="root"></div>
+  <script type="module">
+    const status = document.getElementById('status');
+    const fragment = location.hash.slice(1);
+    function bytes(base64) {
+      return Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+    }
+    async function openPreview() {
+      if (!/^[\w-]{43}$/.test(fragment)) return;
+      status.textContent = 'Открываем прототип…';
+      const key = await crypto.subtle.importKey('raw', bytes(fragment.replace(/-/g,'+').replace(/_/g,'/')), 'AES-GCM', false, ['decrypt']);
+      const parts = await Promise.all(Array.from({length:9}, async (_,i) => {
+        const response = await fetch('./data/' + i + '.bin');
+        if (!response.ok) throw Error('download');
+        return response.arrayBuffer();
+      }));
+      const encrypted = new Uint8Array(await new Blob(parts).arrayBuffer());
+      const compressed = await crypto.subtle.decrypt({name:'AES-GCM',iv:encrypted.subarray(0,12)},key,encrypted.subarray(12));
+      const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const {css,js,assets} = await new Response(stream).json();
+      const types = {svg:'image/svg+xml',webp:'image/webp',png:'image/png'};
+      window.previewAssets = Object.fromEntries(Object.entries(assets).map(([name,data])=>
+        [name,URL.createObjectURL(new Blob([bytes(data)],{type:types[name.split('.').pop()]}))]));
+      const style = document.createElement('style');
+      style.textContent = css;
+      document.head.append(style);
+      await import(URL.createObjectURL(new Blob([js],{type:'text/javascript'})));
+      status.remove();
+    }
+    addEventListener('hashchange',()=>location.reload());
+    openPreview().catch(()=>{status.textContent='Не удалось открыть прототип. Проверьте ссылку и обновите страницу.';});
+  </script>
+</body>
+</html>
