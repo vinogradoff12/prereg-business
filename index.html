@@ -21,8 +21,8 @@
       if (!/^[\w-]{43}$/.test(fragment)) return;
       status.textContent = 'Открываем прототип…';
       const key = await crypto.subtle.importKey('raw', bytes(fragment.replace(/-/g,'+').replace(/_/g,'/')), 'AES-GCM', false, ['decrypt']);
-      const parts = await Promise.all(Array.from({length:9}, async (_,i) => {
-        const response = await fetch('./data/' + i + '.bin');
+      const parts = await Promise.all(Array.from({length:11}, async (_,i) => {
+        const response = await fetch('./releases/2fa5a20-82a7fe8abe/' + i + '.bin');
         if (!response.ok) throw Error('download');
         return response.arrayBuffer();
       }));
