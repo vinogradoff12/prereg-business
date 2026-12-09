@@ -22,7 +22,7 @@
       status.textContent = 'Открываем прототип…';
       const key = await crypto.subtle.importKey('raw', bytes(fragment.replace(/-/g,'+').replace(/_/g,'/')), 'AES-GCM', false, ['decrypt']);
       const parts = await Promise.all(Array.from({length:11}, async (_,i) => {
-        const response = await fetch('./releases/cf24539-1e3c33a7ce/' + i + '.bin');
+        const response = await fetch('./releases/69917cd-483bbf344c/' + i + '.bin');
         if (!response.ok) throw Error('download');
         return response.arrayBuffer();
       }));
