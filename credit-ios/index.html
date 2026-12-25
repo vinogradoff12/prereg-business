@@ -18,7 +18,7 @@
     message.textContent = 'Открываем прототип…'
     const raw = atob(fragment.replace(/-/g,'+').replace(/_/g,'/'))
     const key = await crypto.subtle.importKey('raw',Uint8Array.from(raw,c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
-    const parts = await Promise.all(["v31-0.bin","v31-1.bin","v31-2.bin","v31-3.bin","v31-4.bin","v31-5.bin","v31-6.bin","v31-7.bin","v31-8.bin"].map(async file=>{
+    const parts = await Promise.all(["v32-0.bin","v32-1.bin","v32-2.bin","v32-3.bin","v32-4.bin","v32-5.bin","v32-6.bin","v32-7.bin","v32-8.bin","v32-9.bin","v32-10.bin","v32-11.bin","v32-12.bin"].map(async file=>{
       const res = await fetch(file)
       if (!res.ok) throw Error('download')
       return res.arrayBuffer()
